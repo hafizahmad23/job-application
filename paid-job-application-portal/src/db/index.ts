@@ -3,8 +3,10 @@ import { Pool } from "pg";
 
 const databaseUrl = process.env.DATABASE_URL;
 
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required");
+// Do not throw at import time: Next.js loads route modules during `next build`
+// (page data collection), and the env var is only needed when queries run.
+if (!databaseUrl && process.env.NODE_ENV !== "production") {
+  console.warn("DATABASE_URL is not set; database queries will fail.");
 }
 
 const globalForDb = globalThis as typeof globalThis & {
